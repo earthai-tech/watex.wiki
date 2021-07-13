@@ -1,4 +1,4 @@
-# Welcome to the WATex wiki!
+# Welcome to the WATex-AI wiki!
 
 ## Mission
 
