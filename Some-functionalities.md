@@ -18,13 +18,36 @@
 12. Level of water inflow `lwi` in m got from the existing boreholes.
 13. Geology `geol` of the survey area got during the drilling or from the previous geology works.
 
-## Get the geo-electrical features from selected anomaly
+
+## Data preparation steps
+
+Before taking advantage of WATex algorithms, especially when dealing with Electrical Resistivity Profile(ERP)
+as well as the Vertical Electrical Sounding (VES) data, we need a few steps of data preparation. 
+ERP and VES data straightforwardly collected from the field MUST be referenced. An example to how to
+prepare ERP and VES data can be found in the `data/geof_data` directory. If ERP and VES are in the same Excel workbook in separate sheets,
+use the tool in  `read_from_excelsheets` and `write_excel` from `watex.utils.ml_utils` to separate each ERP and VES 
+by keeping the same location coordinate where the VES is done. 
+A new directory `_anEX_` should be created with newly built data. Once the `build` is successfully done, the geoelectrical 
+ features should be computed automatically. To have full control of your selected anomaly, the
+ `lower`, `upper` (anomaly boundaries), and `se` or`ves|*|0` of selected anomaly should be specified on each 
+ ERP survey line in Excel sheet (see `data/geof_data/XXXXXXX.csv`) then a new ExcelWorkbook `main.<name of survey area>.csv` should 
+ be created. Once the features file is generated, now enjoy your End-to-End Machine Learning(ML) project with implemented algorithms.
+
+* Code Snippet of fetching raw data 
+
+```
+>>> from watex.datasets import fetch_data 
+>>> data = fetch_data('Bagoue original')[data]
+>>> attributes_infos = fetch_data('Bagoue original')['attrs-infos']
+```
+
+## Get the geo-electrical features from the selected anomaly
 
 **Geo-electrical features** are mainly used for FR prediction purposes. 
- Beforehand, we refer  to the  data directory `data\erp` accordingly for this demonstration. 
- The electrical resistivity profile (ERP) data of survey line  is found on `l10_gbalo.csv`. There are two ways to get **Geo-electrical features**. 
- The first option  is to provide the selected anomaly boundaries into the argument ` posMinMax` and 
-  the seccond way is to let program  find automatically the *the best anomaly point*. The first option is strongly recommended. 
+ Beforehand, we refer to the data directory `data\erp` accordingly for this demonstration. 
+ The electrical resistivity profile (ERP) data of the survey line is found on `l10_gbalo.csv`. There are two ways to get **Geo-electrical features**. 
+ The first option is to provide the selected anomaly boundaries into the argument ` posMinMax` and 
+  the second way is to let program find automatically the *the best anomaly point*. The first option is strongly recommended. 
 
  First of all, we import the module _ERP_ from ` watex.core.erp.ERP` to build the `erp_obj`
  as follow: 
