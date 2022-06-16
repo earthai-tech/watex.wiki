@@ -52,7 +52,7 @@ A new directory `_anEX_` should be created with newly built data. Once the `buil
  First of all, we import the module _ERP_ from ` watex.core.erp.ERP` to build the `erp_obj`
  as follow: 
 ```
->>> from watex.core.erp import ERP 
+>>> from watex.methods.erp import ERP 
 >>> erp_obj =ERP (erp_fn = data/erp/l10_gbalo.csv',  # erp_data 
 ...                auto=False,                        # automatic computation  option 
 ...                dipole_length =10.,                # distance between measurements 
@@ -77,7 +77,7 @@ For instance :
 >>> erp_obj.best_sfi     	# best anomaly standard fracturation index.
 >>> erp_obj.best_anr           # best anomaly ration the whole ERP line.
 ```
-- If `auto` is enabled, the program could find additionally three(03) maximum  best 
+- If `auto` is enabled, the program could find an additionally three(03) maximum  best 
 conductive points from the whole  ERP line as : 
 ```
 >>> erp_obj.best_points 
@@ -89,55 +89,49 @@ conductive points from the whole  ERP line as :
 -----------------------------------------------------------------------------
 ```
 Generate multiple `Features` from different locations of `erp` survey line by computing all `geo_electrical_features` from all 
-ERP survey line using the `watex.core.erp.ERP_collection` module as below: 
+ERP survey line using the `watex.bases.erp.ERP_collection` module as below: 
 ```
->>> from watex.core.erp import ERP_collection
+>>> from watex.methods.erp import ERP_collection
 >>> erpColObj= ERP_collection(listOferpfn= 'data/erp')
 >>> erpColObj.erpdf 
 ```
-Get all features for data analysis and prediction purpose  by calling `GeoFeatures`
-from module `~.core.features` as **(1)** or do the same task by calling different module collections from `ves`, `geol`,
-considered as Python object **(2)**: 
-```
-(1) 							|(2)
->>> from watex.core.features import GeoFeatures       	|>>> from watex.core.features import GeoFeatures
->>> featurefn ='data/geo_fdata/BagoueDataset2.xlsx' 	|>>> from watex.core.erp import ERP_collection 
->>> featObj =Features(features_fn= featurefn) 		|>>> from watex.core.ves import VES_collection 
->>> featObj.site_ids 					|>>> from watex.core.geology import Geology, Borehole 
->>> featObj.site_names 					|>>> featObj =Features(ErpColObjs=ERP_collection('data/erp')
->>> featObj.df 						|... 		vesObjs=VES_collection('data/ves'),
-                       					|...		geoObjs=Geology('data/geol'),
-                       					|...		boreholeObjs=Borehole('data/boreh'))
-							|>>> featObj.site_ids
-							|>>> featObj.site_names
-							|>>> featObj.df
+Get all features for data analysis and prediction purposes by calling `GeoFeatures`
+from module `~.bases.features` as 
+```						
+>>> from watex.bases import GeoFeatures       	        
+>>> featurefn ='data/geo_fdata/BagoueDataset2.xlsx' 	
+>>> featObj =GeoFeatures(features_fn= featurefn) 	
+>>> featObj.site_ids 					
+>>> featObj.site_names 					
+>>> featObj.df 						
+                       					
 ``` 
 Click [here](https://github.com/WEgeophysics/watex/blob/WATex-process/examples/codes/features_computation.PNG) to 
  see the features' dataset. 
 
 ## Data analysis and quick plot hints
 
- To solve the classification problem in `supervised learning`, we need to categorize  the `targetted` numerical values 
- into categorized values using the module `watex.analysis` . It's possible to export data using the decorated `~writedf` function: 
+ To solve the classification problem in `supervised learning, we need to categorize the `targetted` numerical values 
+ into categorized values using the module `watex.analysis`. It's possible to export data using the decorated `~writedf` function: 
 ```
->>> from watex.analysis.basics import SLAnalyses
->>> slObj =SLAnalyses(
+>>> from watex.analysis  import FeatureInspection
+>>> slObj =FeatureInspection(
 ...   data_fn='data/geo_fdata/BagoueDataset2.xlsx',
 ...   set_index =True)
 >>> slObj.writedf()
 ``` 
-To quick see how data look like, call `~viewer`packages: 
+To quickly see what data look like, call `~view`packages: 
 ```
->>> from watex.viewer.plot import QuickPlot 
+>>> from watex.view.plot import QuickPlot 
 >>> qplotObj = QuickPlot( df = slObj.df , lc='b') 
 >>> qplotObj.hist_cat_distribution(target_name='flow')
 ```
-It's easy to quick visualize the data by setting the argument `data_fn`, if `df` is not given, as `data_fn ='data/geo_fdata/BagoueDataset2.xlsx'`.
+It's easy to quickly visualize the data by setting the argument `data_fn`, if `df` is not given, as `data_fn ='data/geo_fdata/BagoueDataset2.xlsx'`.
 Both will give the same result.
 To draw a plot of two features with bivariate and univariate graphs, use `~.QuickPlot.joint2features` method as
 below:
 ```
->>> from watex.viewer.plot.QuickPlot import joint2features
+>>> from watex.view.plot.QuickPlot import joint2features
 >>> qkObj = QuickPlot(
 ...             data_fn ='data/geo_fdata/BagoueDataset2.xlsx', lc='b', 
 ...             target_name = 'flow', set_theme ='darkgrid', 
@@ -155,13 +149,13 @@ below:
 ...            **sns_pkws, 
 ...            ) 
 ``` 
-To draw a scatter plot with possibility of several semantic features groupings, use `scatteringFeatures`
-method. Indeed this method analysis is a process of understanding  how features in a 
+To draw a scatter plot with the possibility of several semantic features groupings, use `scattering features`
+method. Indeed this method analysis is a process of understanding how features in a 
 dataset relate to each other and how those relationships depend on other features. It easy to customize
-plot if user has an experience of  `seaborn` plot styles. For instance we can visualize the relationship 
-between the mileages `lwi` , '`flow` and the `geology(geol)`' as: 
+the plot if the user has an experience with `seaborn` plot styles. For instance, we can visualize the relationship 
+'`flow` and the `geology(geol)`' as: 
 ```
->>> from watex.viewer.plot.QuickPlot import  scatteringFeatures
+>>> from watex.view.plot.QuickPlot import  scatteringFeatures
 >>> qkObj = QuickPlot(
 ...    data_fn ='data/geo_fdata/BagoueDataset2.xlsx' , 
 ...             fig_title='Relationship between geology and level of water inflow',
@@ -192,12 +186,12 @@ between the mileages `lwi` , '`flow` and the `geology(geol)`' as:
 ...                         **sns_pkws, 
 ...                    ) 
 ```
-WATex-AI gives a piece of  mileages  discussion. Indeed, discussing about mileages seems to be a good approach to 
-comprehend the features relationship, their correlation as well as their influence between each other. 
-For instance, to try to discuss  about the mileages `'ohmS', 'sfi','geol' and 'flow'`, we merely 
-need to import `discussingFeatures` method from `QuickPlot` class as below: 
+WATex gives a piece of mileage discussion. Indeed, discussing mileages seems to be a good approach to 
+comprehending the relationship of the features, their correlation as well as their influence on each other. 
+For instance, to try to discuss the mileages `'ohmS', 'sfi', 'geol' and 'flow'`, we merely 
+need to import `discussingfeatures` method from the `QuickPlot` class as below: 
 ```
->>> from viewer.plot.QuickPlot import discussingFeatures 
+>>> from view.plot.QuickPlot import discussingFeatures 
 >>> qkObj = QuickPlot(  fig_legend_kws={'loc':'upper right'},
 ...          fig_title = '`sfi` vs`ohmS|`geol`',
 ...            )  
@@ -213,14 +207,14 @@ need to import `discussingFeatures` method from `QuickPlot` class as below:
 
 ## Data processing  
 
-Processing is usefull before modeling step. To process data, a default implementation is given for 
+Processing is useful before the modeling step. To process data, a default implementation is given for 
 data `preprocessing` after data sanitizing. It consists of creating a model pipeline using different `supervised learnings` methods. 
-A default pipeline is created though the `prepocessor` designing. Indeed  a `preprocessor` is a set 
-of `transformers + estimators` and multiple other functions to boost the prediction. WATex-AI includes
-nine(09) inner defaults estimators such as `neighbors`, `trees`, `svm` and `~.ensemble` estimators category.
-An example of  `preprocessing`class implementation is given below: 
+A default pipeline is created through the `preprocessor` design. Indeed a `preprocessor` is a set 
+of `transformers + estimators` and multiple other functions to boost the prediction. WATex includes
+nine(09) inner default estimators such as `neighbors`, `trees`, `SVM`, and `~.ensemble` estimators category.
+An example of  `preprocessing` class implementation is given below: 
 ```
->>> from watex.processing.basics import Preprocessing
+>>> from watex.bases import Preprocessing
 >>> prepObj = Preprocessing(drop_features = ['lwi', 'x_m', 'y_m'],
 ...    data_fn ='data/geo_fdata/BagoueDataset2.xlsx')
 >>> prepObj.X_train, prepObj.X_test, prepObj.y_train, prepObj.y_test
@@ -234,10 +228,10 @@ An example of  `preprocessing`class implementation is given below:
 >>> prepObj.confusion_matrix
 >>> prepObj.classification_report
 ```
-It 's also interesting to evaluate a quick model score without any preprocessing beforehand by calling the 
+It's also interesting to evaluate a quick model score without any preprocessing beforehand by calling the 
  `Processing` superclass as : 
 ```
->>> from watex.processing.basics import Processing 
+>>> from watex.bases import Processing 
 >>> processObj = Processing(
 ...   data_fn = 'data/geo_fdata/BagoueDataset2.xlsx')
 >>> processObj.quick_estimation(estimator=DecisionTreeClassifier(
@@ -247,7 +241,7 @@ It 's also interesting to evaluate a quick model score without any preprocessing
 >>> processObj.model_prediction
 ```
 Now let's evaluate onto the same dataset the `model_score` by reinjecting the default composite estimator 
- using `preprocessor` pipelines. We trigger the composite estimator  by switching  the `auto` option to `True`.
+ using `preprocessor` pipelines. We trigger the composite estimator by switching the `auto` option to `True`.
 ```
 >>> processObj = Processing(data_fn = 'data/geo_fdata/BagoueDataset2.xlsx', 
 ...                        auto=True)
@@ -256,8 +250,8 @@ Now let's evaluate onto the same dataset the `model_score` by reinjecting the de
 0.65385896523648201                 # new composite estimator ~ 65.385    %
 >>> processObj.model_prediction
 ``` 
-We clearly see the difference of  `14.798%` between the two options. Furthermore,  we can get the validation curve
- by callig `get_validation_curve` function using the same default composite estimator like: 
+We clearly see a difference of  `14.798%` between the two options. Furthermore,  we can get the validation curve
+ by calling the `get_validation_curve` function using the same default composite estimator like: 
 
 ```
 >>> processObj.get_validation_curve(switch_plot='on', preprocess_step=True)
@@ -266,13 +260,13 @@ We clearly see the difference of  `14.798%` between the two options. Furthermore
 ## Modeling 
 
 The most interesting and challenging part of modeling is the `tuning hyperparameters` after designing a composite estimator. 
-Getting the best params is a better way to reorginize the created pipeline `{transformers +estimators}` so to 
+Getting the best params is a better way to reorganize the created pipeline `{transformers +estimators}` so as to 
 have a great capability of data generalization. In the following example, we try to create a simple pipeline 
-and we'll tuning its hyperparameters. Then the best parameters obtained will be reinjected into the design estimator for the next 
-prediction. This is an example and the user has the ability to create its own pipelines more powerfull. 
-We consider a **svc** estimator as default estimator. The process are described below: 
+and we'll be tuning its hyperparameters. Then the best parameters obtained will be reinjected into the design estimator for the next 
+prediction. This is an example and the user has the ability to create its own pipelines more powerfully. 
+We consider an **svc** estimator as the default estimator. The process is described below: 
 ```
->>> from watex.modeling.basics import SLModeling 
+>>> from watex.bases import BaseModel
 >>> from sklearn.preprocessing import RobustScaler, PolynomialFeatures 
 >>> from sklearn.feature_selection import SelectKBest, f_classif 
 >>> from sklearn.svm import SVC 
@@ -288,7 +282,7 @@ We consider a **svc** estimator as default estimator. The process are described 
         'encodages_': RobustScaler()
           }
 >>> my_estimator = SVC(C=1, gamma=1e-4, random_state=7)             # random estimator 
->>> modelObj = SLModeling(data_fn ='data/geo_fdata/BagoueDataset2.xlsx', 
+>>> modelObj = BaseModel(data_fn ='data/geo_fdata/BagoueDataset2.xlsx', 
                        pipelines =my_own_pipelines , 
                        estimator = my_estimator)
 >>> hyperparams ={
@@ -319,11 +313,11 @@ Out[9]:
 > SupportVectorClassifier       :   Score  =   76.923   % ~ >3/4 
 ----------------------------------------------------------------------------- 
 ``` 
-* **Note**: This is an illustration example, you can tuning your hyperparameters using an other 
+* **Note**: This is an illustrative example, you can tune your hyperparameters using another 
             estimators either the *supervised learning* method by handling the method
-            `watex.modeling.sl.modeling.Modeling.tuning_hyperparameters` parameters. 
+            `watex.bases.modeling.BaseModel.tuning_hyperparameters` parameters. 
             
-We can quick visualize the *learning curve* by calling the decorated method 
+We can quickly visualize the *learning curve* by calling the decorated method 
 `get_learning_curve` as below: 
 ```
 >>> processObj.get_learning_curve (estimator= my_compose_estimator_,
@@ -331,10 +325,10 @@ We can quick visualize the *learning curve* by calling the decorated method
 ```
 
 In the test area `bagoue` , we can get a sample of model prediction  after tuning the model hyperparameters, 
-by calling the decorated method `get_model_prediction` refered as below:
+by calling the decorated method `get_model_prediction` referred as below:
 ```
->>> from watex.modeling.basics import SLModeling 
->>> modelObj = SLModeling (data_fn ='data/geo_fdata/BagoueDataset2.xlsx', 
+>>> from watex.bases import BaseModel 
+>>> modelObj = BaseModel(data_fn ='data/geo_fdata/BagoueDataset2.xlsx', 
 ...                     pipelines ={
 ...                             'num_column_selector_': make_column_selector(dtype_include=np.number),
 ...                             'cat_column_selector_': make_column_selector(dtype_exclude=np.number),
@@ -345,16 +339,16 @@ by calling the decorated method `get_model_prediction` refered as below:
 >>> modelObj.get_model_prediction(switch ='on')
 ```
 * **Implementation in test area**: 
-         See the model prediction of the test area performed in `Bagoue` region in north part of [Cote d'Ivoire](https://en.wikipedia.org/wiki/Ivory_Coast) (West-Africa) by 
+         See the model prediction of the test area performed in the `Bagoue` region in the north part of [Cote d'Ivoire](https://en.wikipedia.org/wiki/Ivory_Coast) (West-Africa) by 
          clicking on the [reference output](https://github.com/WEgeophysics/watex/blob/WATex-process/examples/codes/pred_r.PNG) . 
 
-It's also possible to visualise the `permutation_importance` of mileages using a `tree` or `ensemble` methods before shuffling and after shuffing. 
+It's also possible to visualize the `permutation_importance` of mileages using a `tree` or `ensemble` method before shuffling and after shuffling. 
 Indeed Permutation feature importance is a model inspection technique that can be used for any fitted estimator when the data is tabular.
 This is especially useful for non-linear or opaque estimators. More details can be found in [scikit-learn](https://scikit-learn.org/stable/modules/generated/sklearn.inspection.permutation_importance.html) website. 
-Let's do a quick example using `RandomForestClassifier` ensemble estimator.
-We call decorated method `permutation_feature_importance` as :
+Let's do a quick example using the `RandomForestClassifier` ensemble estimator.
+We call the decorated method `permutation_feature_importance` as :
 ```
->>> from watex.modeling.basics import SLModeling 
+>>> from watex.bases import BaseModel
 >>> from sklearn.ensemble import AdaBoostClassifier
 >>> modelObj.permutation_feature_importance(
 ...    estimator = RandomForestClassifier(random_state=7),
