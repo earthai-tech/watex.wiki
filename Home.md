@@ -1,4 +1,4 @@
-# Welcome to the `watex`
+# Welcome to `watex` wiki
 
 ## Definition 
 
